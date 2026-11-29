@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soilmatch · Demo Rekomendasi Tanaman</title>
+<style>
+:root{--bg:#fff;--fg:#1c2a22;--muted:#5d6b63;--card:#f4f7f5;--line:#d8e1db;--acc:#1e7a44;--acc2:#4fae72;--warn:#a85f00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1713;--fg:#e8f0eb;--muted:#9bb0a3;--card:#17221c;--line:#2a3a31;--acc:#4cc27d;--acc2:#7bd79d;--warn:#f0a53a}}
+:root[data-theme=light]{--bg:#fff;--fg:#1c2a22;--muted:#5d6b63;--card:#f4f7f5;--line:#d8e1db;--acc:#1e7a44;--acc2:#4fae72;--warn:#a85f00}
+:root[data-theme=dark]{--bg:#0f1713;--fg:#e8f0eb;--muted:#9bb0a3;--card:#17221c;--line:#2a3a31;--acc:#4cc27d;--acc2:#7bd79d;--warn:#f0a53a}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:1rem}
+.wrap{max-width:1000px;margin:0 auto}
+header{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:.25rem}
+header h1{font-size:1.5rem;margin:0}
+header .tag{margin-left:auto;font-size:.8rem;color:var(--muted)}
+.sub{color:var(--muted);margin:.1rem 0 1rem}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.chips span{color:var(--muted);font-size:.9rem}
+button.chip{min-height:44px;padding:0 1rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+button.chip:hover{border-color:var(--acc);transform:translateY(-1px)}
+button.chip:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:5fr 6fr;gap:1.25rem}
+@media (max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
+.field{margin:.2rem 0 .9rem}
+.field label{display:flex;justify-content:space-between;gap:.5rem;font-weight:600;font-size:.95rem}
+.field output{color:var(--acc);font-variant-numeric:tabular-nums}
+.field small{display:block;color:var(--muted);font-size:.8rem}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.res{display:flex;gap:1rem;align-items:center}
+.res img,.res .emo{width:104px;height:104px;object-fit:contain;flex:none;border-radius:12px}
+.res .emo{display:grid;place-items:center;font-size:3rem}
+.badge{display:inline-block;padding:.15rem .7rem;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);font-weight:700;font-size:.85rem}
+h2{font-size:1.5rem;margin:.3rem 0}
+h3{font-size:1.1rem;margin:1.2rem 0 .4rem}
+.bar{display:grid;grid-template-columns:7rem 1fr 3rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.95rem}
+.bar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .35s ease}
+.bar div{background:var(--line);border-radius:6px;overflow:hidden}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.ok{color:var(--acc);font-weight:600}.lo,.hi{color:var(--warn);font-weight:600}
+ul{margin:.3rem 0 0;padding-left:1.2rem}
+.note{font-size:.85rem;color:var(--muted);margin-top:1rem}
+.note a{color:var(--acc)}
+.warn{border-left:4px solid var(--warn);padding:.4rem .7rem;margin:.6rem 0;background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="40" width="52" height="7" rx="3.5" fill="#B07A4A"/><rect x="12" y="49" width="40" height="7" rx="3.5" fill="#8A5A33"/><path d="M32 38V22" stroke="#2E9E5B" stroke-width="4" stroke-linecap="round"/><path d="M32 26C32 15 23 10 14 11c0 10 7 16 18 15Z" fill="#2E9E5B"/><path d="M32 22c0-9 8-14 17-13 0 9-6 15-17 13Z" fill="#6CC788"/></svg>
+    <h1>Soilmatch</h1><span class="tag">Demo interaktif</span>
+  </header>
+  <p class="sub">Geser parameter lahan, lihat tanaman yang paling cocok dan alasannya.</p>
+  <div class="chips" role="group" aria-label="Contoh cepat"><span>Coba contoh:</span><span id="chips"></span></div>
+  <div class="grid">
+    <section class="card" aria-label="Parameter lahan"><div id="fields"></div></section>
+    <section aria-live="polite" aria-label="Hasil rekomendasi">
+      <div class="card"><div class="res"><div id="pic"></div><div><span class="badge" id="conf"></span><h2 id="name"></h2><p id="text" style="margin:.2rem 0 0"></p></div></div><div id="warn"></div></div>
+      <h3>3 tanaman teratas</h3><div id="bars"></div>
+    </section>
+  </div>
+  <h3 id="whyh"></h3>
+  <div class="tw"><table><thead><tr><th>Parameter</th><th>Nilai Anda</th><th>Rentang ideal</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div id="tips"></div>
+  <p class="note">Mode demo: mesin Gaussian Naive Bayes dari dataset yang sama (2.200 data, 22 tanaman). Aplikasi lengkap memakai model LSTM, laporan PDF, dan halaman panduan. <a id="live" target="_blank" rel="noopener">Buka aplikasi lengkap</a>. Hasil bersifat pendukung keputusan, bukan pengganti penyuluh pertanian.</p>
+</div>
+<script>
+const D={"keys":["apple","banana","blackgram","chickpea","coconut","coffee","cotton","grapes","jute","kidneybeans","lentil","maize","mango","mothbeans","mungbean","muskmelon","orange","papaya","pigeonpeas","pomegranate","rice","watermelon"],"names":["Apel","Pisang","Kacang Urid","Kacang Arab","Kelapa","Kopi","Kapas","Anggur","Goni (Jute)","Kacang Merah","Lentil","Jagung","Mangga","Kacang Moth","Kacang Hijau","Melon","Jeruk","Pepaya","Kacang Gude","Delima","Padi","Semangka"],"imgs":["apple.png","banana.png","blackgram.png","chickpea.png","coconut.png","coffee.png","cotton.png","grapes.png","jute.png","kidneybeans.png","lentils.png","maize.png","mango.png","mothbeans.png","mungbean.png","muskmelon.png","orange.png","papaya.png","pigeonpeas.png","pomegranate.png","rice.png","watermelon.png"],"ringkas":["menyukai daerah sejuk dataran tinggi dengan tanah gembur dan drainase baik; genangan air merusak akarnya.","butuh iklim hangat-lembap, tanah subur kaya bahan organik dengan kalium tinggi, serta air cukup tanpa tergenang.","tumbuh baik di iklim hangat-lembap dan tanah bertekstur sedang berdrainase baik; tidak tahan genangan.","cocok untuk daerah lebih kering dan sejuk dengan drainase baik; kelembapan berlebih memicu penyakit.","cocok di pesisir tropis yang lembap, curah hujan tinggi, dan tanah berpasir yang gembur.","menyukai iklim tropis lembap, tanah subur kaya bahan organik dan sedikit asam, serta hujan merata.","butuh suhu hangat, sinar matahari penuh, dan tanah subur berdrainase baik; kelembapan sangat tinggi menurunkan hasil.","suka sinar matahari banyak, tanah berdrainase baik, dan kelembapan tidak terlalu tinggi agar bebas jamur.","tumbuh di daerah panas-lembap dengan curah hujan tinggi dan tanah aluvial yang subur.","cocok di iklim sedang-sejuk dengan tanah gembur berdrainase baik; tidak tahan genangan.","cocok di iklim sejuk-kering dengan tanah ringan berdrainase baik; kelebihan air merusak tanaman.","tumbuh di beragam tanah asal subur dan berdrainase baik, dengan kebutuhan nitrogen dan sinar matahari yang cukup.","menyukai iklim tropis dengan musim kering tegas saat berbunga dan tanah dalam berdrainase baik.","tahan panas dan kering, cocok di lahan berpasir dengan curah hujan rendah.","cocok di iklim hangat, tanah gembur berdrainase baik, dengan masa tanam singkat sekitar 60-70 hari.","butuh suhu hangat, sinar matahari penuh, dan tanah gembur berdrainase baik dengan penyiraman teratur.","cocok di iklim tropis-subtropis dengan tanah gembur berdrainase baik dan pH agak asam sampai netral.","tumbuh cepat di iklim hangat dengan tanah subur berdrainase baik; sangat sensitif terhadap genangan.","tahan kekeringan dan cocok di tanah berdrainase baik, bahkan di lahan yang kurang subur.","tahan kering, menyukai sinar matahari penuh dan tanah berdrainase baik dengan pH netral sampai sedikit basa.","butuh banyak air dan suhu hangat; cocok di lahan datar yang dapat digenangi dengan tanah liat atau lempung.","butuh suhu hangat, sinar matahari penuh, dan tanah gembur berpasir yang berdrainase baik."],"params":[{"key":"N","label":"Nitrogen (N)","unit":"","lo":0.0,"hi":140.0,"step":1.0,"default":90.0,"tool":"Uji tanah (PUTK / test kit) atau laboratorium tanah","help":"Rasio kandungan nitrogen tanah. Daun menguning sering jadi tanda nitrogen rendah."},{"key":"P","label":"Fosfor (P)","unit":"","lo":5.0,"hi":145.0,"step":1.0,"default":42.0,"tool":"Uji tanah (PUTK / test kit) atau laboratorium tanah","help":"Rasio kandungan fosfor tanah. Penting untuk akar dan pembungaan."},{"key":"K","label":"Kalium (K)","unit":"","lo":5.0,"hi":205.0,"step":1.0,"default":43.0,"tool":"Uji tanah (PUTK / test kit) atau laboratorium tanah","help":"Rasio kandungan kalium tanah. Penting untuk kualitas buah dan ketahanan tanaman."},{"key":"temperature","label":"Suhu udara","unit":"°C","lo":8.0,"hi":44.0,"step":0.1,"default":20.9,"tool":"Termometer udara atau data BMKG setempat","help":"Rata-rata suhu udara di lahan."},{"key":"humidity","label":"Kelembapan udara","unit":"%","lo":14.0,"hi":100.0,"step":0.1,"default":82.0,"tool":"Higrometer atau data BMKG setempat","help":"Rata-rata kelembapan relatif udara."},{"key":"ph","label":"Keasaman tanah (pH)","unit":"","lo":3.5,"hi":10.0,"step":0.1,"default":6.5,"tool":"pH meter tanah atau kertas lakmus / test kit pH","help":"pH 7 netral; di bawah 7 asam, di atas 7 basa."},{"key":"rainfall","label":"Curah hujan","unit":"mm","lo":20.0,"hi":300.0,"step":1.0,"default":203.0,"tool":"Penakar hujan atau data BMKG setempat","help":"Curah hujan di lokasi lahan."}],"mean":[[20.8,134.22,199.89,22.6309,92.3334,5.9297,112.6548],[100.23,82.01,50.05,27.3768,80.3581,5.9839,104.627],[40.02,67.47,19.24,29.9733,65.1184,7.134,67.8842],[40.09,67.79,79.92,18.8728,16.8604,7.337,80.059],[21.98,16.93,30.59,27.4099,94.8443,5.9766,175.6866],[101.2,28.74,29.94,25.5405,58.8698,6.7903,158.0663],[117.77,46.24,19.56,23.989,79.8435,6.9127,80.398],[23.18,132.53,200.11,23.8496,81.8752,6.0259,69.6118],[78.4,46.86,39.99,24.9584,79.6399,6.7328,174.7928],[20.75,67.54,20.05,20.1151,21.6054,5.7494,105.9198],[18.77,68.36,19.41,24.5091,64.8048,6.9279,45.6805],[77.76,48.44,19.79,22.3892,65.0922,6.2452,84.767],[20.07,27.18,29.92,31.2088,50.1566,5.7664,94.7045],[21.44,48.01,20.23,28.1949,53.1604,6.8312,51.1985],[20.99,47.28,19.87,28.5258,85.5,6.724,48.4036],[100.32,17.72,50.08,28.6631,92.3428,6.3588,24.69],[19.58,16.55,10.01,22.7657,92.1702,7.017,110.475],[49.88,59.05,50.04,33.7239,92.4034,6.7414,142.6278],[20.73,67.73,20.29,27.7418,48.0616,5.7942,149.4576],[18.87,18.75,40.21,21.8378,90.1255,6.4292,107.5284],[79.89,47.58,39.87,23.6893,82.2728,6.4255,236.1811],[99.42,17.0,50.22,25.5918,85.1604,6.4958,50.7862]],"var":[[140.7475,66.2541,11.0282,0.6846,2.1274,0.0723,50.4524],[123.3708,59.1413,11.4419,2.0402,7.8707,0.0733,88.3252],[160.3834,51.1405,10.164,7.2165,7.8306,0.1388,17.5074],[147.6383,56.2282,10.64,1.3685,2.9309,0.6418,63.1127],[138.343,69.8435,8.9918,1.9203,7.2164,0.0827,868.6184],[152.404,52.9418,10.5418,2.2579,34.0889,0.174,660.2374],[135.2294,54.0024,10.0469,1.2898,9.3083,0.3933,126.1536],[155.4218,58.0496,10.6645,94.8413,1.3856,0.089,8.7129],[120.303,51.7782,10.9797,1.4046,30.3358,0.1992,227.3572],[117.3813,57.3216,9.6237,6.7578,4.6973,0.0211,681.8044],[148.7647,53.8085,8.81,11.0289,8.6169,0.3017,31.7304],[142.7903,64.1681,8.6524,7.179,29.6883,0.1703,241.7197],[152.0052,58.735,9.5895,7.043,7.5971,0.4951,11.1461],[128.6731,56.9595,9.29,4.8826,48.9244,3.4677,189.0815],[132.4948,61.941,9.9122,0.7082,8.1302,0.0821,50.6547],[148.2602,51.6582,10.3572,0.7418,2.2654,0.0536,7.6951],[142.6097,59.1591,9.3433,53.9128,2.0459,0.3321,32.6855],[149.3188,49.8056,9.5943,39.2254,2.0177,0.0217,4146.9192],[140.4213,53.2092,7.9252,32.669,120.2018,0.6894,1088.0974],[159.2052,54.5732,9.1979,4.868,7.9846,0.2416,8.383],[142.0383,62.4885,8.6799,4.1261,2.0118,0.5909,1175.9292],[157.8824,56.7879,10.6582,0.7227,8.7415,0.0792,34.4218]],"logp":[-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042,-3.091042],"ideal_lo":[[2.0,122.0,196.0,21.3,90.4,5.6,103.0],[85.0,72.0,45.0,25.4,76.5,5.6,91.5],[21.9,58.0,15.0,26.4,61.3,6.6,62.3],[24.0,57.0,76.0,17.3,14.7,6.3,69.2],[3.0,6.0,26.0,25.5,91.4,5.6,140.7],[83.9,18.0,26.0,23.4,52.1,6.1,122.8],[102.0,37.0,15.0,22.4,75.9,6.1,65.0],[6.0,121.9,195.0,11.2,80.3,5.6,65.9],[63.0,38.0,35.0,23.3,72.2,6.1,153.7],[5.9,57.9,15.9,16.5,18.7,5.6,67.6],[3.0,58.9,15.0,19.6,60.8,6.2,37.1],[61.9,37.0,16.0,18.6,57.8,5.7,64.7],[2.9,17.0,26.0,27.7,46.2,4.8,90.3],[4.9,37.0,16.0,25.3,43.6,4.2,33.8],[4.0,37.0,15.0,27.4,81.1,6.4,38.1],[83.0,7.0,46.0,27.4,90.5,6.1,21.0],[4.9,7.0,6.0,11.9,90.3,6.2,102.1],[34.0,48.0,46.0,24.9,90.6,6.6,62.2],[5.0,57.0,16.9,19.5,34.7,4.7,100.5],[4.0,7.9,36.0,18.9,86.1,5.8,103.6],[62.9,36.0,36.0,20.9,80.3,5.4,191.6],[83.0,7.0,45.0,24.4,81.0,6.1,42.8]],"ideal_hi":[[35.0,144.0,205.0,23.8,94.5,6.3,122.2],[117.0,92.1,55.0,29.2,84.2,6.3,117.6],[57.0,78.0,24.0,33.9,68.8,7.6,73.6],[57.1,78.0,85.0,20.6,19.3,8.5,90.9],[37.0,29.0,35.0,29.2,98.6,6.4,218.0],[117.0,39.0,35.0,27.5,67.4,7.3,192.7],[133.0,57.1,24.0,25.5,84.1,7.8,93.7],[39.0,142.0,204.0,39.0,83.5,6.4,74.0],[91.0,57.0,44.0,26.6,87.9,7.3,194.1],[35.1,79.0,24.0,23.8,24.7,6.0,139.8],[36.1,78.1,23.1,28.7,69.0,7.7,53.1],[95.1,59.0,24.0,25.7,72.8,6.8,107.2],[37.0,37.0,34.0,35.4,53.8,6.8,98.9],[36.0,58.0,24.0,31.0,61.6,9.1,70.5],[35.1,59.0,24.0,29.7,89.1,7.1,58.0],[117.0,26.0,54.1,29.8,94.6,6.7,28.7],[37.0,28.1,14.0,32.3,94.4,7.8,117.7],[68.0,68.0,54.0,42.4,94.4,7.0,234.5],[37.0,77.0,24.0,35.1,63.5,7.1,191.1],[38.1,27.1,44.0,24.6,94.3,7.1,111.3],[95.0,58.0,44.0,26.5,84.1,7.5,284.0],[118.0,27.0,55.0,26.8,89.1,6.9,58.0]],"presets":{"Padi":[80.0,47.0,40.0,23.7,82.2,6.4,233.0],"Kopi":[103.0,29.0,30.0,25.7,57.6,6.8,158.0],"Apel":[24.0,136.0,200.0,22.6,92.4,5.9,113.0],"Pisang":[100.0,81.0,50.0,27.4,80.2,6.0,105.0],"Jagung":[76.0,48.0,20.0,22.8,65.3,6.3,83.0]},"tips":{"N|Rendah":"Nitrogen rendah: tambahkan kompos/pupuk kandang atau pupuk N (mis. urea) secara bertahap.","N|Tinggi":"Nitrogen tinggi: kurangi pupuk N agar tanaman tidak terlalu rimbun dan rentan penyakit.","P|Rendah":"Fosfor rendah: pertimbangkan pupuk P (mis. SP-36) atau pupuk organik kaya fosfor.","P|Tinggi":"Fosfor tinggi: tunda pemberian pupuk P pada musim tanam ini.","K|Rendah":"Kalium rendah: pertimbangkan pupuk K (mis. KCl) atau abu sekam/kompos.","K|Tinggi":"Kalium tinggi: tidak perlu tambahan pupuk K untuk sementara.","ph|Rendah":"Tanah terlalu asam: pengapuran (kapur dolomit) dan bahan organik dapat menaikkan pH.","ph|Tinggi":"Tanah terlalu basa: bahan organik atau belerang dapat membantu menurunkan pH.","temperature|Rendah":"Suhu lebih rendah dari kebutuhan ideal: pertimbangkan musim tanam yang lebih hangat.","temperature|Tinggi":"Suhu lebih tinggi dari kebutuhan ideal: pertimbangkan naungan atau waktu tanam lebih sejuk.","humidity|Rendah":"Udara lebih kering dari ideal: perhatikan jadwal penyiraman dan mulsa.","humidity|Tinggi":"Udara lebih lembap dari ideal: waspadai jamur, jaga jarak tanam dan drainase.","rainfall|Rendah":"Hujan lebih sedikit dari ideal: siapkan irigasi tambahan.","rainfall|Tinggi":"Hujan lebih banyak dari ideal: perbaiki drainase agar tidak tergenang."},"live":"https://soilmatch.parasyst.com"};
+const $=s=>document.querySelector(s), st=D.params.map(p=>p.default);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function proba(x){const ll=D.keys.map((_,k)=>{let s=D.logp[k];for(let j=0;j<7;j++){const v=D.var[k][j];s-=.5*(Math.log(2*Math.PI*v)+((x[j]-D.mean[k][j])**2)/v)}return s});
+  const m=Math.max(...ll),e=ll.map(v=>Math.exp(v-m)),t=e.reduce((a,b)=>a+b,0);return e.map(v=>v/t)}
+const fmt=(p,v)=>(p.step<1?v.toFixed(1):Math.round(v))+(p.unit?" "+p.unit:"");
+$("#live").href=D.live||"#";
+const F=$("#fields");
+D.params.forEach((p,i)=>{const d=document.createElement("div");d.className="field";
+  d.innerHTML=`<label for="s${i}">${esc(p.label)} <output id="o${i}"></output></label><input id="s${i}" type="range" min="${p.lo}" max="${p.hi}" step="${p.step}" value="${p.default}"><small>Alat ukur: ${esc(p.tool)}</small>`;
+  F.appendChild(d);d.querySelector("input").addEventListener("input",e=>{st[i]=+e.target.value;render()})});
+Object.keys(D.presets).forEach(n=>{const b=document.createElement("button");b.className="chip";b.textContent=n;
+  b.onclick=()=>{D.presets[n].forEach((v,i)=>{st[i]=v;$("#s"+i).value=v});render()};$("#chips").appendChild(b)});
+function render(){
+  const pr=proba(st),ord=pr.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]),b=ord[0][1],conf=ord[0][0]*100,nm=D.names[b];
+  st.forEach((v,i)=>$("#o"+i).textContent=fmt(D.params[i],v));
+  $("#conf").textContent=`Rekomendasi utama · ${conf.toFixed(0)}% yakin`;$("#name").textContent=nm;
+  $("#text").textContent=`Tanah Anda cocok ditanami ${nm}. ${nm} ${D.ringkas[b]}`;
+  $("#pic").innerHTML=D.imgs[b]?`<img src="assets/crops/${D.imgs[b]}" alt="${esc(nm)}">`:`<div class="emo" aria-hidden="true">🌿</div>`;
+  $("#bars").innerHTML=ord.slice(0,3).map(([p,i])=>`<div class="bar"><span>${esc(D.names[i])}</span><div><i style="width:${(p*100).toFixed(1)}%"></i></div><b>${(p*100).toFixed(0)}%</b></div>`).join("");
+  $("#whyh").textContent=`Mengapa ${nm} cocok?`;
+  const rows=[],tips=[];
+  D.params.forEach((p,j)=>{const lo=D.ideal_lo[b][j],hi=D.ideal_hi[b][j],v=st[j],s=v<lo?"Rendah":v>hi?"Tinggi":"Ideal";
+    rows.push(`<tr><td>${esc(p.label)}</td><td>${fmt(p,v)}</td><td>${lo.toFixed(1)} – ${hi.toFixed(1)}</td><td class="${s=="Ideal"?"ok":s=="Rendah"?"lo":"hi"}">${s=="Ideal"?"✅ Ideal":s=="Rendah"?"⬇️ Rendah":"⬆️ Tinggi"}</td></tr>`);
+    if(s!="Ideal")tips.push(D.tips[p.key+"|"+s])});
+  $("#rows").innerHTML=rows.join("");
+  $("#tips").innerHTML=tips.length?`<h3>Saran penyesuaian</h3><ul>${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="ok">Semua parameter berada dalam rentang ideal.</p>`;
+  $("#warn").innerHTML=conf<60?`<div class="warn">Beberapa tanaman hampir sama cocok. Lihat tiga teratas.</div>`:"";
+  try{parent.postMessage({type:"soilmatch-height",height:document.documentElement.scrollHeight},"*")}catch(e){}
+}
+render();addEventListener("resize",render);
+</script>
+</body>
+</html>
