@@ -180,6 +180,71 @@
     });
   });
 
+  // GaestroCare Video Switcher (App vs Backend)
+  const gcVideo = document.getElementById('gc-demo-video');
+  document.querySelectorAll('[data-gc-video]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!gcVideo) return;
+      const src = btn.getAttribute('data-gc-video');
+      if (!src) return;
+      gcVideo.src = src;
+      gcVideo.load();
+      document.querySelectorAll('[data-gc-video]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('text-blue-700', active);
+        b.classList.toggle('shadow-xs', active);
+        b.classList.toggle('text-slate-600', !active);
+      });
+    });
+  });
+
+  // GaestroCare Demo 3: Backend & Admin Panel API Inspector
+  const gcBackendOut = document.getElementById('gc-backend-output');
+  const gcBackendPresets = {
+    dashboard: {
+      endpoint: 'GET /api/v1/patient/dashboard',
+      middleware: ['auth:sanctum', 'role:pasien', 'verified.email'],
+      response: {
+        latest_gerdq_score: 4,
+        daily_streak: 7,
+        unlocked_badges: ['Konsisten 7 Hari', 'Bebas Trigger Malam'],
+        ai_coach_service: 'AiCoachInsightService',
+      },
+    },
+    videos: {
+      endpoint: 'GET /api/v1/education-videos',
+      controller: 'API\\EducationVideoController',
+      managed_by: 'Admin\\EducationVideoWebController (Bootstrap 5 CMS)',
+      response: [
+        { id: 1, title: 'Posisi Tidur Aman untuk GERD', views: 142, published: true },
+        { id: 2, title: 'Mengenali Makanan Pemicu Asam Lambung', views: 98, published: true },
+      ],
+    },
+    adherence: {
+      route: 'GET /admin/adherence',
+      controller: 'Admin\\AdherenceWebController',
+      purpose: 'Evaluasi efektivitas Action Plan terhadap penurunan skor GerdQ pasien',
+      metrics: { patients_evaluated: 21, sus_category: 'Excellent' },
+    },
+    habits: {
+      route: 'GET /admin/habits?view=pencapaian',
+      controller: 'Admin\\HabitWebController',
+      service: 'HabitAchievementService',
+      tabs: ['Catatan & Refleksi', 'Pencapaian Badge'],
+    },
+  };
+
+  document.querySelectorAll('[data-gc-api]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!gcBackendOut) return;
+      const payload = gcBackendPresets[btn.getAttribute('data-gc-api')];
+      if (payload) {
+        gcBackendOut.textContent = JSON.stringify(payload, null, 2);
+      }
+    });
+  });
+
   // SoilMatch iframe auto-resize (from soilmatch-demo.html)
   const soilFrame = document.getElementById('soilmatch-demo-frame');
   if (soilFrame) {
